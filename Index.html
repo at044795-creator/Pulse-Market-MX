@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseMarket MX | Terminal de Inversiones y Divisas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #0b0f19; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+    input[type="range"].age-slider { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 9999px; background: linear-gradient(90deg, #10b981, #06b6d4); outline: none; }
+    input[type="range"].age-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 32px; height: 32px; border-radius: 50%; background: #ffffff; border: 4px solid #10b981; cursor: pointer; box-shadow: 0 0 12px rgba(16,185,129,0.6); }
+    input[type="range"].age-slider::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: #ffffff; border: 4px solid #10b981; cursor: pointer; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navegación -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 font-bold text-lg">P</span>
+        <div>
+          <h1 class="font-bold text-white leading-tight">PulseMarket <span class="text-emerald-400">MX</span></h1>
+          <p class="text-[11px] text-slate-400">Terminal de Inversiones y Divisas</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <a href="#nasdaq" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition">NASDAQ en Vivo</a>
+        <a href="#divisas" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition">USD/MXN</a>
+        <a href="#inversiones" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition">Inversiones Privadas</a>
+        <button onclick="openLiveModal()" class="px-3 py-1.5 rounded-lg bg-cyan-600/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-600/30 transition">Inversión en Tiempo Real</button>
+      </nav>
+    </div>
+    <!-- TradingView Ticker Tape -->
+    <div class="tradingview-widget-container border-t border-slate-800/80">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+      {
+        "symbols": [
+          { "proName": "NASDAQ:NDX", "title": "NASDAQ 100" },
+          { "proName": "FX_IDC:USDMXN", "title": "USD/MXN" },
+          { "proName": "NASDAQ:AAPL", "title": "Apple" },
+          { "proName": "NASDAQ:NVDA", "title": "NVIDIA" },
+          { "proName": "NASDAQ:MSFT", "title": "Microsoft" },
+          { "proName": "BINANCE:BTCUSD", "title": "Bitcoin" }
+        ],
+        "showSymbolLogo": true,
+        "isTransparent": true,
+        "displayMode": "adaptive",
+        "colorTheme": "dark",
+        "locale": "es"
+      }
+      </script>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-12">
+
+    <!-- Resumen USD/MXN y Tasas -->
+    <section id="divisas" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Tipo de Cambio y Tasas de Referencia</h2>
+          <p class="text-sm text-slate-400">Indicadores clave para el mercado mexicano e internacional.</p>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">● Mercado en vivo</span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">USD/MXN Spot</p>
+          <p class="text-2xl font-bold text-white mt-1">$20.08</p>
+          <p class="text-xs text-emerald-400 mt-1">Referencia intradía</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">FIX Previo (Banxico)</p>
+          <p class="text-2xl font-bold text-white mt-1">$19.93</p>
+          <p class="text-xs text-slate-400 mt-1">Cierre anterior</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Tasa Objetivo Banxico</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1">6.25%</p>
+          <p class="text-xs text-slate-400 mt-1">Anual referencial</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Tasa Fed (EE. UU.)</p>
+          <p class="text-2xl font-bold text-cyan-400 mt-1">4.00%–4.25%</p>
+          <p class="text-xs text-slate-400 mt-1">Rango objetivo</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gráficas del NASDAQ en Vivo -->
+    <section id="nasdaq" class="space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Gráficas del NASDAQ en Vivo</h2>
+          <p class="text-sm text-slate-400">Selecciona una emisora o busca cualquier ticker para actualizar la gráfica y el análisis técnico.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setSymbol('NASDAQ:NDX')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-emerald-600 text-white transition">NDX</button>
+          <button onclick="setSymbol('NASDAQ:AAPL')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-emerald-600 text-white transition">AAPL</button>
+          <button onclick="setSymbol('NASDAQ:NVDA')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-emerald-600 text-white transition">NVDA</button>
+          <button onclick="setSymbol('NASDAQ:MSFT')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-emerald-600 text-white transition">MSFT</button>
+          <button onclick="setSymbol('BINANCE:BTCUSD')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-emerald-600 text-white transition">BTC/USD</button>
+          <form onsubmit="searchTicker(event)" class="flex items-center gap-1">
+            <input id="tickerInput" type="text" placeholder="Ej. NASDAQ:TSLA" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-emerald-500 outline-none w-36" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">Buscar</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 glass rounded-2xl p-2 h-[460px]" id="tv-chart-container"></div>
+        <div class="glass rounded-2xl p-2 h-[460px]" id="tv-tech-container"></div>
+      </div>
+    </section>
+
+    <!-- Inversiones Privadas desde $100 MXN -->
+    <section id="inversiones" class="space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-white">Inversiones Privadas desde $100 MXN</h2>
+        <p class="text-sm text-slate-400">Elige tu plazo, calcula tu rendimiento neto con retención ISR referencial (0.90% anual) y continúa al filtro de seguridad.</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="planCards"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass rounded-2xl p-6 space-y-5">
+          <h3 class="text-lg font-semibold text-white">Calculadora de Rendimiento</h3>
+          <div>
+            <label for="investAmount" class="block text-xs text-slate-400 mb-1">Monto a invertir (mínimo $100 MXN)</label>
+            <input id="investAmount" type="number" min="100" step="50" value="1000" oninput="updateCalculator()" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xl font-bold text-white focus:border-emerald-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+              <p class="text-xs text-slate-400">Plazo seleccionado</p>
+              <p id="calcTerm" class="font-semibold text-white mt-0.5">1 mes (30 días)</p>
+            </div>
+            <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+              <p class="text-xs text-slate-400">Tasa anual estimada</p>
+              <p id="calcRate" class="font-semibold text-emerald-400 mt-0.5">9.80%</p>
+            </div>
+            <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+              <p class="text-xs text-slate-400">Ganancia bruta</p>
+              <p id="calcGross" class="font-semibold text-white mt-0.5">$0.00 MXN</p>
+            </div>
+            <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+              <p class="text-xs text-slate-400">ISR referencial (0.90%)</p>
+              <p id="calcIsr" class="font-semibold text-rose-400 mt-0.5">-$0.00 MXN</p>
+            </div>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-emerald-300">Total estimado al vencimiento</p>
+              <p id="calcTotal" class="text-2xl font-bold text-white">$1,000.00 MXN</p>
+            </div>
+            <span id="calcNet" class="text-sm font-semibold text-emerald-400">+$0.00 neto</span>
+          </div>
+          <button onclick="openSecurityModal()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white shadow-lg shadow-emerald-600/20 transition">
+            Continuar al Filtro de Seguridad
+          </button>
+        </div>
+
+        <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-white mb-1">Comparativa de Ganancia Neta por Plazo</h3>
+            <p class="text-xs text-slate-400 mb-4">Proyección automática según el monto ingresado.</p>
+          </div>
+          <div class="h-64">
+            <canvas id="comparisonChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="border-t border-slate-800 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+      <p>© 2026 PulseMarket MX. Terminal de Inversiones y Divisas.</p>
+      <button onclick="openAdminLogin()" class="text-slate-500 hover:text-emerald-400 underline transition">Acceso Admin</button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Filtro de Seguridad para Invertir -->
+  <div id="securityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="glass rounded-2xl max-w-lg w-full p-6 space-y-5 border border-slate-700 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-white">Filtro de Seguridad para Invertir</h3>
+        <button onclick="closeModal('securityModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <div id="securityFormStep" class="space-y-5">
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-medium text-white">Selecciona tu edad (18+)</label>
+            <span id="ageBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-sm">25 años</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="changeAge(-1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-lg">−</button>
+            <input id="ageSlider" type="range" min="18" max="90" value="25" oninput="updateAge(this.value)" class="age-slider flex-1" />
+            <button type="button" onclick="changeAge(1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-lg">+</button>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <label class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800 cursor-pointer">
+            <input id="chkExp" type="checkbox" checked class="mt-1 accent-emerald-500 w-4 h-4" />
+            <span class="text-slate-300">Comprendo que mi capital permanecerá en el plazo seleccionado hasta el vencimiento.</span>
+          </label>
+          <label class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800 cursor-pointer">
+            <input id="chkFunds" type="checkbox" checked class="mt-1 accent-emerald-500 w-4 h-4" />
+            <span class="text-slate-300">Declaro que los recursos provienen de capital excedente y lícito.</span>
+          </label>
+        </div>
+
+        <button onclick="validateSecurity()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">
+          Evaluar y Continuar
+        </button>
+      </div>
+
+      <div id="securityResultStep" class="hidden space-y-4">
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+          <p class="text-sm font-bold text-emerald-400">✓ Filtro de Seguridad Aprobado</p>
+          <p id="secSummary" class="text-xs text-slate-300"></p>
+        </div>
+        <button onclick="openSpeiModal()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">
+          Continuar a Pago por Transferencia SPEI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Pago por Transferencia SPEI -->
+  <div id="speiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="glass rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-700 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-white">Pago por Transferencia SPEI</h3>
+        <button onclick="closeModal('speiModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <div id="speiDetailsStep" class="space-y-4">
+        <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800 space-y-3 text-sm">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <span class="text-slate-400">Monto exacto:</span>
+            <span id="speiAmount" class="font-bold text-emerald-400 text-lg">$1,000.00 MXN</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="text-xs text-slate-400">Beneficiario</p>
+              <p class="font-medium text-white">PulseMarket MX</p>
+            </div>
+            <span class="text-xs px-2 py-1 rounded bg-slate-800 text-slate-300">STP</span>
+          </div>
+          <div class="flex justify-between items-center gap-2 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+            <div>
+              <p class="text-[11px] text-slate-400">Cuenta Principal</p>
+              <p class="font-mono font-semibold text-white">4027 6600 1999 2017</p>
+            </div>
+            <button onclick="copyText('4027660019992017', this)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-xs text-white transition">Copiar</button>
+          </div>
+          <div class="flex justify-between items-center gap-2 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+            <div>
+              <p class="text-[11px] text-slate-400">CLABE Interbancaria (Alternativa)</p>
+              <p class="font-mono font-semibold text-white">1271 8001 6461 5398 97</p>
+            </div>
+            <button onclick="copyText('127180016461539897', this)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-xs text-white transition">Copiar</button>
+          </div>
+          <div class="flex justify-between items-center gap-2 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+            <div>
+              <p class="text-[11px] text-slate-400">Concepto / Referencia</p>
+              <p id="speiRef" class="font-mono font-semibold text-cyan-400">PMX-000000</p>
+            </div>
+            <button onclick="copyText(document.getElementById('speiRef').textContent, this)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-xs text-white transition">Copiar</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Clave de rastreo SPEI o folio (opcional)</label>
+          <input id="speiFolio" type="text" placeholder="Ej. 20261218..." class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="speiConfirmCheck" type="checkbox" class="accent-emerald-500 w-4 h-4" />
+          <span>Confirmo que realicé la transferencia SPEI por el monto indicado.</span>
+        </label>
+
+        <p id="speiError" class="hidden text-xs text-rose-400"></p>
+
+        <button onclick="confirmSpei()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">
+          Confirmar Envío de Transferencia
+        </button>
+      </div>
+
+      <div id="speiReceiptStep" class="hidden space-y-4">
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+          <p class="text-sm font-bold text-emerald-400">Orden registrada / En validación</p>
+          <p id="receiptInfo" class="text-xs text-slate-300"></p>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs text-slate-300 font-medium">Código de autorización para activar la gráfica en vivo</label>
+          <input id="authCodeInput" type="password" placeholder="Ingresa tu código de autorización" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500" />
+          <p id="authCodeError" class="hidden text-xs text-rose-400">Código de autorización inválido. Verifica e inténtalo de nuevo.</p>
+        </div>
+
+        <button onclick="verifyAuthCode()" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-semibold text-white transition">
+          Autorizar y Ver Inversión en Tiempo Real
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Inversión en Tiempo Real -->
+  <div id="liveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 overflow-y-auto">
+    <div class="glass rounded-2xl max-w-3xl w-full p-6 space-y-4 border border-slate-700 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold text-white">Inversión en Tiempo Real</h3>
+          <p class="text-xs text-emerald-400">● Monitoreo activo segundo a segundo</p>
+        </div>
+        <button onclick="closeModal('liveModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+          <p class="text-[11px] text-slate-400">Capital Base</p>
+      
